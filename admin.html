@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel · Bélgica en familia</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.adm table{width:100%;border-collapse:collapse;font-size:1rem}
+.adm th,.adm td{text-align:left;padding:.45rem .3rem;border-bottom:1px solid var(--line);vertical-align:top}
+.adm .num{text-align:right;font-weight:800;white-space:nowrap}
+.adm .names{color:var(--mut);font-size:.9rem}
+.adm .bar{height:.6rem;background:var(--acc);border-radius:4px;min-width:2px}
+.adm pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.7rem;font:inherit;font-size:1rem}
+.adm .cm{border-left:4px solid var(--acc);padding:.2rem .7rem;margin:.5rem 0}
+.adm details summary{cursor:pointer;font-weight:700;min-height:2.5rem;display:flex;align-items:center}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin:.6rem 0}
+.err{color:#a3231c;font-weight:700}
+@media (prefers-color-scheme:dark){.err{color:#ff8a80}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Panel de votos</h1><p class="dates">Bélgica en familia · 3–6 dic 2026</p></header>
+<main class="adm">
+  <section class="box" id="login">
+    <h2>Entrar</h2>
+    <label for="pw">Contraseña</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Contraseña">
+    <div class="row"><button type="button" id="go" class="btn wa">Entrar</button></div>
+    <p id="lmsg" class="small" role="status"></p>
+  </section>
+  <div id="panel" hidden>
+    <section class="box">
+      <div class="row">
+        <button type="button" id="refresh" class="btn">Actualizar</button>
+        <button type="button" id="copysum" class="btn wa">Copiar resumen</button>
+        <button type="button" id="dl" class="btn">Descargar datos</button>
+        <button type="button" id="out" class="link">Salir</button>
+      </div>
+      <p id="stamp" class="small" role="status"></p>
+      <h2 id="nv"></h2>
+      <div id="voters"></div>
+    </section>
+    <div id="rank"></div>
+    <section class="box"><h2>Comentarios</h2><div id="comments"></div></section>
+    <section class="box"><h2>Por persona</h2><div id="people"></div></section>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

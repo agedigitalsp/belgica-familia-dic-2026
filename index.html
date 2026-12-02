@@ -33,7 +33,7 @@
     <h2 id="name-h">Tu nombre</h2>
     <label for="who" class="sr">Tu nombre</label>
     <input id="who" type="text" autocomplete="given-name" placeholder="Escribe tu nombre" maxlength="40">
-    <p class="small">Tus marcas se quedan en tu móvil hasta que las envíes.</p>
+    <p class="small">Usa siempre el mismo nombre. Si dos personas se llaman igual, añade la inicial del apellido.</p>
     <p class="legend small"><span class="badge place">Interior</span> <span class="badge place">Exterior</span> dónde se está. <span class="badge coat">Abrigo: poco</span> <span class="badge coat">medio</span> <span class="badge coat">mucho</span> cuánto rato se pasa en la calle.</p>
   </section>
 
@@ -50,12 +50,21 @@
     <p id="count" class="count"></p>
     <label for="summary" class="sr">Texto con tus votos</label>
     <textarea id="summary" readonly rows="14"></textarea>
+    <h3>¿Algo más que quieras contarnos?</h3>
+    <label class="sr" for="c-G">Comentario general</label>
+    <textarea class="cmt" id="c-G" data-sec="G" rows="3" maxlength="400" placeholder="Opcional: comentario general"></textarea>
+    <div class="buttons">
+      <button type="button" id="send" class="btn wa">Enviar mis votos</button>
+    </div>
+    <p id="sendmsg" class="small" role="status"></p>
+    <p class="small">Tus votos y comentarios los ve solo quien organiza el viaje. Puedes cambiarlos: vuelve a entrar con el mismo nombre y pulsa Enviar otra vez.</p>
+    <h3>Si falla el envío</h3>
     <div class="buttons">
       <button type="button" id="copy" class="btn">Copiar</button>
-      <a id="wa" class="btn wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <a id="wa" class="btn" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
     </div>
     <p id="msg" class="small" role="status"></p>
-    <p class="small">WhatsApp se abre con el texto escrito y tú eliges el chat o el grupo. Esta web no envía nada por sí sola.</p>
+    <p class="small">WhatsApp se abre con el texto escrito y tú eliges el chat o el grupo.</p>
     <button type="button" id="reset" class="link">Borrar mis marcas y empezar de nuevo</button>
   </section>
 
@@ -83,9 +92,10 @@
 <a href="#enviar" class="fab" id="fab">Ver mis votos (<span id="fabn">0</span>)</a>
 
 <footer>
-  <p>Hecho el 2 de diciembre de 2026. Lo marcado «por confirmar» no se ha podido verificar. Esta web no recoge ni guarda datos de nadie.</p>
+  <p>Hecho el 2 de diciembre de 2026. Lo marcado «por confirmar» no se ha podido verificar. Los votos se guardan solo para organizar este viaje.</p>
 </footer>
 
+<script src="config.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

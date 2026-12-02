@@ -1,7 +1,8 @@
 (function(){
   var KEY="bf-dic-2026-v2";
-  var state={who:"",picks:{}};
+  var state={who:"",picks:{},comments:{},sentAt:""};
   try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.picks){state=s;}}catch(e){}
+  if(!state.comments)state.comments={};
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
   function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function mapUrl(pts){
@@ -46,6 +47,7 @@
         return '<div class="opt" data-id="'+o.id+'"><label><input type="checkbox" data-id="'+o.id+'"><span class="t">'+esc(o.t)+'</span></label></div>';
       }).join("");
     }
+    html+='<h3>Tu opinión sobre '+esc(s.nav.toLowerCase())+'</h3><label class="sr" for="c-'+s.id+'">Comentario sobre '+esc(s.nav)+'</label><textarea class="cmt" id="c-'+s.id+'" data-sec="'+s.id+'" rows="3" maxlength="400" placeholder="Opcional: qué te gusta, qué no, qué cambiarías"></textarea>';
     html+='</section>';
   });
   document.getElementById("sections").innerHTML=html;
@@ -76,11 +78,21 @@
       }
       if(ch.length){lines.push("");lines.push(s.title+":");ch.forEach(function(c){lines.push(c);});}
     });
+    var cm=[];
+    ["A","B","C","D","G"].forEach(function(k){var c=(state.comments[k]||"").replace(/\s+/g," ").trim();if(c)cm.push("Comentario "+(k==="G"?"general":k)+": "+c);});
+    if(cm.length){lines.push("");cm.forEach(function(c){lines.push(c);});}
     if(n===0&&lines.length===1)lines.push("","(todavía no he marcado nada)");
     return {text:lines.join("\n"),n:n};
   }
+  function syncComments(){
+    document.querySelectorAll("textarea[data-sec]").forEach(function(t){
+      var k=t.getAttribute("data-sec");
+      if(document.activeElement!==t&&t.value!==(state.comments[k]||""))t.value=state.comments[k]||"";
+    });
+  }
   function render(){
     var b=buildText();
+    syncComments();
     summary.value=b.text;
     wa.href="https://wa.me/?text="+encodeURIComponent(b.text);
     count.textContent=b.n===0?"Aún no has marcado nada.":"Has marcado "+b.n+(b.n===1?" cosa.":" cosas.");
@@ -101,8 +113,54 @@
     if(t&&t.matches&&t.matches("input[type=checkbox][data-id]")){state.picks[t.getAttribute("data-id")]=t.checked;save();render();}
   });
   who.addEventListener("input",function(){state.who=who.value;save();render();});
+  document.addEventListener("input",function(e){
+    var t=e.target;
+    if(t&&t.matches&&t.matches("textarea[data-sec]")){state.comments[t.getAttribute("data-sec")]=t.value;save();render();}
+  });
+
+  // ---- Envío online ----
+  var B=window.BACKEND||{};
+  var sendBtn=document.getElementById("send"),sendMsg=document.getElementById("sendmsg");
+  function normName(n){
+    return String(n||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
+  }
+  function payload(){
+    var p=[];Object.keys(titleById).forEach(function(id){if(state.picks[id])p.push(id);});
+    var c={};["A","B","C","D","G"].forEach(function(k){var v=(state.comments[k]||"").trim().slice(0,400);if(v)c[k]=v;});
+    return {v:2,n:(state.who||"").trim().slice(0,40),t:new Date().toISOString(),p:p,c:c};
+  }
+  function showSent(){
+    if(state.sentAt){sendMsg.textContent="Enviado el "+new Date(state.sentAt).toLocaleString("es-ES")+". Si cambias algo, vuelve a pulsar Enviar con el mismo nombre y se actualiza.";}
+  }
+  if(!B.base||!B.token){
+    sendBtn.disabled=true;sendBtn.textContent="Envío online no disponible";
+    sendMsg.textContent="El envío online no está activo todavía. Usa WhatsApp.";
+  }else{showSent();}
+  sendBtn.addEventListener("click",function(){
+    if(!B.base||!B.token)return;
+    var key=normName(state.who);
+    if(!key){sendMsg.textContent="Escribe tu nombre arriba para poder enviar.";who.focus();return;}
+    var pl=payload();
+    if(pl.p.length===0&&Object.keys(pl.c).length===0){sendMsg.textContent="Marca alguna opción o escribe un comentario antes de enviar.";return;}
+    var body=JSON.stringify(pl);
+    if(body.length>14000){sendMsg.textContent="Hay demasiado texto. Acorta los comentarios.";return;}
+    sendBtn.disabled=true;sendMsg.textContent="Enviando…";
+    var ctl=("AbortController" in window)?new AbortController():null;
+    var to=setTimeout(function(){if(ctl)ctl.abort();},15000);
+    fetch(B.base+"/"+encodeURIComponent("v:"+key),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+B.token},body:body,signal:ctl?ctl.signal:undefined})
+      .then(function(r){
+        clearTimeout(to);
+        if(!r.ok)throw new Error("HTTP "+r.status);
+        state.sentAt=pl.t;save();showSent();sendMsg.textContent="¡Enviado! "+sendMsg.textContent;
+      })
+      .catch(function(){
+        clearTimeout(to);
+        sendMsg.textContent="No se pudo enviar. Tus marcas siguen guardadas en este móvil. Inténtalo otra vez o usa el botón de WhatsApp.";
+      })
+      .then(function(){sendBtn.disabled=false;});
+  });
   document.getElementById("reset").addEventListener("click",function(){
-    if(window.confirm("¿Borrar todas tus marcas?")){state.picks={};save();render();msg.textContent="Marcas borradas.";}
+    if(window.confirm("¿Borrar todas tus marcas?")){state.picks={};state.comments={};save();render();msg.textContent="Marcas borradas en este móvil. Lo ya enviado no se borra.";}
   });
   document.getElementById("copy").addEventListener("click",function(){
     var text=summary.value;

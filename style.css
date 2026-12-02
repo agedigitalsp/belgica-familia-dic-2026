@@ -48,3 +48,6 @@ textarea{resize:vertical}
 .sr{position:absolute;left:-9999px}
 footer{color:var(--mut);font-size:.9rem}
 a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.cmt{margin-top:.4rem}
+.btn:disabled{opacity:.55;cursor:not-allowed}
