@@ -71,12 +71,12 @@
       t=(t||"").trim();var d=t?JSON.parse(t):{votes:{}};
       data=Object.keys(d.votes||{}).map(function(k){return d.votes[k];}).filter(function(v){return v&&typeof v==="object"&&v.n;})
         .sort(function(a,b){return String(a.n).localeCompare(String(b.n),"es");});
-      $("panel").hidden=false;
+      $("panel").hidden=false;$("stamp").className="small";
       $("stamp").textContent="Actualizado a las "+new Date().toLocaleTimeString("es-ES");
       render();return true;
-    }).catch(function(){
-      $("panel").hidden=false;
-      $("stamp").textContent="No se pudo cargar. Pulsa Actualizar.";
+    }).catch(function(e){
+      $("panel").hidden=false;$("stamp").className="err";
+      $("stamp").textContent="No se pudieron leer los votos ("+((e&&e.message)||"error")+"). Comprueba la conexión y pulsa Actualizar.";
       return false;
     });
   }
@@ -90,5 +90,5 @@
     var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="votos-belgica.json";document.body.appendChild(a);a.click();a.remove();
   });
-  if(!B.url){$("panel").hidden=false;$("stamp").textContent="El backend no está configurado.";}else{load();}
+  if(!B.url){$("panel").hidden=false;$("stamp").className="err";$("stamp").textContent="El backend no está configurado (falta config.js).";}else{load();}
 })();
