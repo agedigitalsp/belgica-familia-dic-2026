@@ -1,5 +1,5 @@
 (function(){
-  var B=window.BACKEND||{};
+  var B=window.BACKEND||{},AUTH=window.ADMIN_AUTH||{};
   var $=function(id){return document.getElementById(id);};
   function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   var SEC={A:"A · Monumentos y visitas",B:"B · Rutas a pie",C:"C · Actividades y planes",D:"D · Cena y comida",G:"General"};
@@ -63,19 +63,26 @@
       return '<details><summary>'+esc(v.n)+' ('+(v.p||[]).length+')</summary>'+inner+'</details>';
     }).join("")||'<p class="small">Nadie todavía.</p>';
   }
+  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");}
+  function check(pw){
+    if(!window.crypto||!crypto.subtle)return Promise.reject(new Error("crypto"));
+    var enc=new TextEncoder();
+    return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(k){
+      return crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(AUTH.salt),iterations:AUTH.iter,hash:"SHA-256"},k,256);
+    }).then(function(b){return hex(b)===AUTH.hash;});
+  }
   function load(pw){
-    if(!B.base){$("lmsg").textContent="El backend no está configurado.";return Promise.resolve(false);}
-    $("lmsg").textContent="Comprobando…";
-    var url=B.base+"/?prefix="+encodeURIComponent("v:")+"&values=true&format=json";
-    return fetch(url,{headers:{"Authorization":"Basic "+btoa(unescape(encodeURIComponent(pw+":")))}}).then(function(r){
-      if(r.status===401||r.status===403)throw new Error("pw");
-      if(!r.ok)throw new Error("http "+r.status);
-      return r.json();
-    }).then(function(rows){
-      data=(rows||[]).map(function(kv){
-        var v=kv[1];if(typeof v==="string"){try{v=JSON.parse(v);}catch(e){v=null;}}
-        return v&&typeof v==="object"?v:null;
-      }).filter(Boolean).sort(function(a,b){return String(a.n).localeCompare(String(b.n),"es");});
+    if(!B.url||!AUTH.hash){$("lmsg").textContent="El backend no está configurado.";return Promise.resolve(false);}
+    $("lmsg").textContent="Comprobando…";$("lmsg").className="small";
+    return check(pw).then(function(ok){
+      if(!ok)throw new Error("pw");
+      return fetch(B.url+"?_="+Date.now(),{cache:"no-store"});
+    }).then(function(r){
+      if(!r.ok)throw new Error("http "+r.status);return r.text();
+    }).then(function(t){
+      t=(t||"").trim();var d=t?JSON.parse(t):{votes:{}};
+      data=Object.keys(d.votes||{}).map(function(k){return d.votes[k];}).filter(function(v){return v&&typeof v==="object"&&v.n;})
+        .sort(function(a,b){return String(a.n).localeCompare(String(b.n),"es");});
       $("login").hidden=true;$("panel").hidden=false;
       $("stamp").textContent="Actualizado a las "+new Date().toLocaleTimeString("es-ES");
       render();return true;

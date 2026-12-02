@@ -118,7 +118,7 @@
     if(t&&t.matches&&t.matches("textarea[data-sec]")){state.comments[t.getAttribute("data-sec")]=t.value;save();render();}
   });
 
-  // ---- Envío online ----
+  // ---- Envío online (documento compartido en textdb.dev; un voto por nombre) ----
   var B=window.BACKEND||{};
   var sendBtn=document.getElementById("send"),sendMsg=document.getElementById("sendmsg");
   function normName(n){
@@ -126,38 +126,55 @@
   }
   function payload(){
     var p=[];Object.keys(titleById).forEach(function(id){if(state.picks[id])p.push(id);});
-    var c={};["A","B","C","D","G"].forEach(function(k){var v=(state.comments[k]||"").trim().slice(0,400);if(v)c[k]=v;});
-    return {v:2,n:(state.who||"").trim().slice(0,40),t:new Date().toISOString(),p:p,c:c};
+    var c={};["A","B","C","D","G"].forEach(function(k){var v=(state.comments[k]||"").trim().slice(0,300);if(v)c[k]=v;});
+    return {n:(state.who||"").trim().slice(0,40),t:new Date().toISOString(),p:p,c:c};
   }
   function showSent(){
     if(state.sentAt){sendMsg.textContent="Enviado el "+new Date(state.sentAt).toLocaleString("es-ES")+". Si cambias algo, vuelve a pulsar Enviar con el mismo nombre y se actualiza.";}
   }
-  if(!B.base||!B.token){
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  function getDoc(){
+    return fetch(B.url+"?_="+Date.now(),{cache:"no-store"}).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);return r.text();
+    }).then(function(t){
+      t=(t||"").trim();if(!t)return {v:1,votes:{}};
+      var d=JSON.parse(t);if(!d||typeof d!=="object"||!d.votes||typeof d.votes!=="object")throw new Error("formato");
+      return d;
+    });
+  }
+  function putDoc(d){
+    var body=JSON.stringify(d);
+    if(body.length>150000)return Promise.reject(new Error("grande"));
+    return fetch(B.url,{method:"POST",headers:{"Content-Type":"text/plain"},body:body}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);});
+  }
+  // Leer, añadir mi voto, escribir y comprobar que sigue ahí (reintenta si otro lo pisó a la vez).
+  function saveVote(key,vote,attempt){
+    attempt=attempt||1;
+    return getDoc().then(function(d){d.votes[key]=vote;return putDoc(d);})
+      .then(function(){return wait(400);}).then(getDoc)
+      .then(function(d){
+        var mine=d.votes[key];
+        if(mine&&mine.t===vote.t)return true;
+        if(attempt>=5)throw new Error("pisado");
+        return wait(300+Math.random()*900).then(function(){return saveVote(key,vote,attempt+1);});
+      });
+  }
+  if(!B.url){
     sendBtn.disabled=true;sendBtn.textContent="Envío online no disponible";
     sendMsg.textContent="El envío online no está activo todavía. Usa WhatsApp.";
   }else{showSent();}
   sendBtn.addEventListener("click",function(){
-    if(!B.base||!B.token)return;
+    if(!B.url)return;
     var key=normName(state.who);
     if(!key){sendMsg.textContent="Escribe tu nombre arriba para poder enviar.";who.focus();return;}
     var pl=payload();
     if(pl.p.length===0&&Object.keys(pl.c).length===0){sendMsg.textContent="Marca alguna opción o escribe un comentario antes de enviar.";return;}
-    var body=JSON.stringify(pl);
-    if(body.length>14000){sendMsg.textContent="Hay demasiado texto. Acorta los comentarios.";return;}
     sendBtn.disabled=true;sendMsg.textContent="Enviando…";
-    var ctl=("AbortController" in window)?new AbortController():null;
-    var to=setTimeout(function(){if(ctl)ctl.abort();},15000);
-    fetch(B.base+"/"+encodeURIComponent("v:"+key),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+B.token},body:body,signal:ctl?ctl.signal:undefined})
-      .then(function(r){
-        clearTimeout(to);
-        if(!r.ok)throw new Error("HTTP "+r.status);
-        state.sentAt=pl.t;save();showSent();sendMsg.textContent="¡Enviado! "+sendMsg.textContent;
-      })
-      .catch(function(){
-        clearTimeout(to);
-        sendMsg.textContent="No se pudo enviar. Tus marcas siguen guardadas en este móvil. Inténtalo otra vez o usa el botón de WhatsApp.";
-      })
-      .then(function(){sendBtn.disabled=false;});
+    saveVote(key,pl).then(function(){
+      state.sentAt=pl.t;save();showSent();sendMsg.textContent="¡Enviado! "+sendMsg.textContent;
+    }).catch(function(){
+      sendMsg.textContent="No se pudo enviar. Tus marcas siguen guardadas en este móvil. Inténtalo otra vez o usa el botón de WhatsApp.";
+    }).then(function(){sendBtn.disabled=false;});
   });
   document.getElementById("reset").addEventListener("click",function(){
     if(window.confirm("¿Borrar todas tus marcas?")){state.picks={};state.comments={};save();render();msg.textContent="Marcas borradas en este móvil. Lo ya enviado no se borra.";}
