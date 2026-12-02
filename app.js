@@ -12,6 +12,7 @@
   }
   function optHtml(o){
     var h='<div class="opt" data-id="'+o.id+'"><label><input type="checkbox" data-id="'+o.id+'"><span class="t">'+esc(o.t)+'</span></label>';
+    if(o.desc)h+='<p class="desc">'+esc(o.desc)+'</p>';
     var meta=[];
     if(o.time)meta.push('<span><b>Duración:</b> '+esc(o.time)+'</span>');
     if(o.price)meta.push('<span><b>Precio:</b> '+esc(o.price)+'</span>');
