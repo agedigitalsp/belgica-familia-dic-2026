@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bélgica en familia · 3–6 dic 2026 · Votación</title>
+<meta name="description" content="Vota monumentos, rutas, planes y cenas del viaje familiar a Bruselas, Brujas y Gante.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Bélgica en familia</h1>
+  <p class="dates">3–6 de diciembre de 2026 · Bruselas, Brujas y Gante</p>
+  <ol class="steps">
+    <li>Escribe tu nombre.</li>
+    <li>Marca lo que te apetece en <b>A, B, C y D</b>.</li>
+    <li>Pulsa <b>Enviar por WhatsApp</b>.</li>
+  </ol>
+</header>
+
+<nav class="nav" aria-label="Secciones">
+  <a href="#nombre">Nombre</a>
+  <a href="#A">A Monumentos <span class="n" data-n="A"></span></a>
+  <a href="#B">B Rutas <span class="n" data-n="B"></span></a>
+  <a href="#C">C Planes <span class="n" data-n="C"></span></a>
+  <a href="#D">D Cena <span class="n" data-n="D"></span></a>
+  <a href="#calendario">Calendario</a>
+  <a href="#enviar">Enviar</a>
+</nav>
+
+<main>
+  <section class="box" id="nombre" aria-labelledby="name-h">
+    <h2 id="name-h">Tu nombre</h2>
+    <label for="who" class="sr">Tu nombre</label>
+    <input id="who" type="text" autocomplete="given-name" placeholder="Escribe tu nombre" maxlength="40">
+    <p class="small">Tus marcas se quedan en tu móvil hasta que las envíes.</p>
+    <p class="legend small"><span class="badge place">Interior</span> <span class="badge place">Exterior</span> dónde se está. <span class="badge coat">Abrigo: poco</span> <span class="badge coat">medio</span> <span class="badge coat">mucho</span> cuánto rato se pasa en la calle.</p>
+  </section>
+
+  <div id="sections"></div>
+
+  <section class="box" id="calendario" aria-labelledby="cal-h">
+    <h2 id="cal-h">Calendario de referencia</h2>
+    <p class="small">Solo para situarse. No se vota.</p>
+    <div id="cal"></div>
+  </section>
+
+  <section class="box send" id="enviar" aria-labelledby="send-h">
+    <h2 id="send-h">Tus votos</h2>
+    <p id="count" class="count"></p>
+    <label for="summary" class="sr">Texto con tus votos</label>
+    <textarea id="summary" readonly rows="14"></textarea>
+    <div class="buttons">
+      <button type="button" id="copy" class="btn">Copiar</button>
+      <a id="wa" class="btn wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    </div>
+    <p id="msg" class="small" role="status"></p>
+    <p class="small">WhatsApp se abre con el texto escrito y tú eliges el chat o el grupo. Esta web no envía nada por sí sola.</p>
+    <button type="button" id="reset" class="link">Borrar mis marcas y empezar de nuevo</button>
+  </section>
+
+  <section class="box" aria-labelledby="tally-h">
+    <h2 id="tally-h">Recuento de la familia</h2>
+    <p>Para quien organiza: pega aquí los textos recibidos, uno detrás de otro. Se cuenta cuántas personas marcaron cada cosa.</p>
+    <label for="paste" class="sr">Textos de votos pegados</label>
+    <textarea id="paste" rows="8" placeholder="Pega aquí los votos recibidos"></textarea>
+    <button type="button" id="tallybtn" class="btn wa">Contar votos</button>
+    <div id="tally"></div>
+  </section>
+
+  <section class="box" aria-labelledby="info-h">
+    <h2 id="info-h">Antes de decidir</h2>
+    <ul>
+      <li>Idiomas: Bruselas, francés y neerlandés. Brujas y Gante, neerlandés. En turismo y hostelería se entiende el inglés.</li>
+      <li>Por confirmar: vuelos, número de personas, reservas (escape room, visitas guiadas) y último tren de Brujas a Bruselas.</li>
+      <li>Precios y horarios de 2026 tomados de las webs oficiales cuando existen. Pueden cambiar.</li>
+    </ul>
+    <h3>Enlaces</h3>
+    <ul id="links"></ul>
+  </section>
+</main>
+
+<a href="#enviar" class="fab" id="fab">Ver mis votos (<span id="fabn">0</span>)</a>
+
+<footer>
+  <p>Hecho el 2 de diciembre de 2026. Lo marcado «por confirmar» no se ha podido verificar. Esta web no recoge ni guarda datos de nadie.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
