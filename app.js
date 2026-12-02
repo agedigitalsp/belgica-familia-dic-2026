@@ -24,12 +24,13 @@
     if(chips)h+='<p class="chips">'+chips+'</p>';
     if(o.stops)h+='<p class="stops"><b>Paradas:</b> '+o.stops.map(esc).join(" → ")+'</p>';
     if(o.warm)h+='<p class="warm">'+esc(o.warm)+'</p>';
-    if(o.hours||o.note||o.link||o.map){
+    if(o.hours||o.note||o.link||o.map||o.place){
       h+='<details class="more"><summary>Ver detalles</summary>';
       if(o.hours)h+='<p><b>Horario:</b> '+esc(o.hours)+'</p>';
       if(o.note)h+='<p>'+esc(o.note)+'</p>';
       var ls="";
       if(o.map)ls+='<a href="'+esc(mapUrl(o.map))+'" target="_blank" rel="noopener">Ver ruta en el mapa</a>';
+      if(o.place)ls+=(ls?' · ':'')+'<a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(o.place)+'" target="_blank" rel="noopener">Ver en el mapa</a>';
       if(o.link)ls+=(ls?' · ':'')+'<a href="'+esc(o.link)+'" target="_blank" rel="noopener">Más información</a>';
       if(ls)h+='<p class="lk">'+ls+'</p>';
       h+='</details>';
