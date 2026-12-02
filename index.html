@@ -26,6 +26,7 @@
   <a href="#D">D Cena <span class="n" data-n="D"></span></a>
   <a href="#calendario">Calendario</a>
   <a href="#enviar">Enviar</a>
+  <a href="plan.html" id="planlink" class="plan">Planning</a>
 </nav>
 
 <main>
@@ -95,8 +96,10 @@
   <p>Hecho el 2 de diciembre de 2026. Lo marcado «por confirmar» no se ha podido verificar. Los votos se guardan solo para organizar este viaje.</p>
 </footer>
 
+<script src="plan-data.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script>(function(){var l=document.getElementById("planlink"),P=window.PLAN_DATA||{};if(!P.generated||!P.days||!P.days.length){l.textContent="Planning · aún no generado";l.className+=" off";}})();</script>
 </body>
 </html>

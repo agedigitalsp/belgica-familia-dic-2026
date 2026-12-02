@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning · Bélgica en familia · 3–6 dic 2026</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.blk{border-left:4px solid var(--acc);padding:.2rem 0 .2rem .8rem;margin:.9rem 0}
+.blk .tm{font-weight:800;font-size:1.2rem}
+.blk .tt{font-weight:800;font-size:1.15rem;margin:.1rem 0}
+.blk p{margin:.2rem 0}
+.pend{font-size:1.2rem}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Planning</h1>
+  <p class="dates">3–6 de diciembre de 2026 · Bruselas, Brujas y Gante</p>
+  <p><a href="index.html">← Volver a la votación</a></p>
+</header>
+<main>
+  <section class="box" id="empty" hidden>
+    <h2>Aún no generado</h2>
+    <p class="pend">El planning se publicará aquí cuando se cierren las votaciones.</p>
+  </section>
+  <div id="plan"></div>
+</main>
+<footer><p>Horarios y precios pueden cambiar. Lo marcado «por confirmar» no se ha podido verificar.</p></footer>
+<script src="plan-data.js"></script>
+<script>
+(function(){
+  var P=window.PLAN_DATA||{};
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function safeUrl(u){return /^https?:\/\//i.test(u||"")?u:"";}
+  if(!P.generated||!P.days||!P.days.length){document.getElementById("empty").hidden=false;return;}
+  var h="";
+  if(P.updated){h+='<p class="small">Generado el '+esc(new Date(P.updated).toLocaleString("es-ES"))+(P.votes?" con "+esc(P.votes)+" votos":"")+'.</p>';}
+  P.days.forEach(function(d){
+    h+='<section class="box"><h2>'+esc(d.title||"")+'</h2>';
+    if(d.from)h+='<p class="small">Desde las '+esc(d.from)+'</p>';
+    (d.blocks||[]).forEach(function(b){
+      h+='<div class="blk">'+(b.time?'<div class="tm">'+esc(b.time)+'</div>':'')+'<div class="tt">'+esc(b.title||"")+'</div>';
+      if(b.place)h+='<p><b>Lugar:</b> '+esc(b.place)+'</p>';
+      if(b.desc)h+='<p>'+esc(b.desc)+'</p>';
+      if(b.confirm)h+='<p><span class="badge place">Por confirmar</span></p>';
+      var ls="";
+      if(safeUrl(b.map))ls+='<a href="'+esc(b.map)+'" target="_blank" rel="noopener">Ver en el mapa</a>';
+      if(safeUrl(b.link))ls+=(ls?' · ':'')+'<a href="'+esc(b.link)+'" target="_blank" rel="noopener">Más información</a>';
+      if(ls)h+='<p>'+ls+'</p>';
+      h+='</div>';
+    });
+    if(!(d.blocks||[]).length)h+='<p class="small">Sin bloques todavía.</p>';
+    h+='</section>';
+  });
+  document.getElementById("plan").innerHTML=h;
+})();
+</script>
+</body>
+</html>

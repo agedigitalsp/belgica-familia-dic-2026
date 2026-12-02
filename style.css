@@ -51,3 +51,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,t
 
 .cmt{margin-top:.4rem}
 .btn:disabled{opacity:.55;cursor:not-allowed}
+
+.nav a.plan{border-style:dashed}
+.nav a.plan.off{opacity:.7}
