@@ -1,5 +1,5 @@
 (function(){
-  var B=window.BACKEND||{},AUTH=window.ADMIN_AUTH||{};
+  var B=window.BACKEND||{};
   var $=function(id){return document.getElementById(id);};
   function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   var SEC={A:"A · Monumentos y visitas",B:"B · Rutas a pie",C:"C · Actividades y planes",D:"D · Cena y comida",G:"General"};
@@ -63,40 +63,24 @@
       return '<details><summary>'+esc(v.n)+' ('+(v.p||[]).length+')</summary>'+inner+'</details>';
     }).join("")||'<p class="small">Nadie todavía.</p>';
   }
-  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");}
-  function check(pw){
-    if(!window.crypto||!crypto.subtle)return Promise.reject(new Error("crypto"));
-    var enc=new TextEncoder();
-    return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(k){
-      return crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(AUTH.salt),iterations:AUTH.iter,hash:"SHA-256"},k,256);
-    }).then(function(b){return hex(b)===AUTH.hash;});
-  }
-  function load(pw){
-    if(!B.url||!AUTH.hash){$("lmsg").textContent="El backend no está configurado.";return Promise.resolve(false);}
-    $("lmsg").textContent="Comprobando…";$("lmsg").className="small";
-    return check(pw).then(function(ok){
-      if(!ok)throw new Error("pw");
-      return fetch(B.url+"?_="+Date.now(),{cache:"no-store"});
-    }).then(function(r){
+  function load(){
+    $("stamp").textContent="Cargando…";
+    return fetch(B.url+"?_="+Date.now(),{cache:"no-store"}).then(function(r){
       if(!r.ok)throw new Error("http "+r.status);return r.text();
     }).then(function(t){
       t=(t||"").trim();var d=t?JSON.parse(t):{votes:{}};
       data=Object.keys(d.votes||{}).map(function(k){return d.votes[k];}).filter(function(v){return v&&typeof v==="object"&&v.n;})
         .sort(function(a,b){return String(a.n).localeCompare(String(b.n),"es");});
-      $("login").hidden=true;$("panel").hidden=false;
+      $("panel").hidden=false;
       $("stamp").textContent="Actualizado a las "+new Date().toLocaleTimeString("es-ES");
       render();return true;
-    }).catch(function(e){
-      $("lmsg").textContent=(e.message==="pw")?"Contraseña incorrecta.":"No se pudo conectar. Inténtalo de nuevo.";
-      $("lmsg").className="err";
-      sessionStorage.removeItem("bf-admin");
+    }).catch(function(){
+      $("panel").hidden=false;
+      $("stamp").textContent="No se pudo cargar. Pulsa Actualizar.";
       return false;
     });
   }
-  $("go").addEventListener("click",function(){var pw=$("pw").value;if(!pw)return;load(pw).then(function(ok){if(ok)sessionStorage.setItem("bf-admin",pw);$("pw").value="";});});
-  $("pw").addEventListener("keydown",function(e){if(e.key==="Enter")$("go").click();});
-  $("refresh").addEventListener("click",function(){var pw=sessionStorage.getItem("bf-admin");if(pw)load(pw);});
-  $("out").addEventListener("click",function(){sessionStorage.removeItem("bf-admin");location.reload();});
+  $("refresh").addEventListener("click",load);
   $("copysum").addEventListener("click",function(){
     var t=summaryText();
     function ok(){$("stamp").textContent="Resumen copiado.";}
@@ -106,5 +90,5 @@
     var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="votos-belgica.json";document.body.appendChild(a);a.click();a.remove();
   });
-  var saved=sessionStorage.getItem("bf-admin");if(saved)load(saved);
+  if(!B.url){$("panel").hidden=false;$("stamp").textContent="El backend no está configurado.";}else{load();}
 })();
