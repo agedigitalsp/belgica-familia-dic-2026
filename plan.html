@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planning · Bélgica en familia · 3–6 dic 2026</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
 .blk{border-left:4px solid var(--acc);padding:.2rem 0 .2rem .8rem;margin:.9rem 0}
 .blk .tm{font-weight:800;font-size:1.2rem}
@@ -16,7 +16,7 @@
 <body>
 <header class="top">
   <h1>Planning</h1>
-  <p class="dates">3–6 de diciembre de 2026 · Bruselas, Brujas y Gante</p>
+  <p class="dates">Viernes 4 y sábado 5 de diciembre de 2026 · Gante y Brujas (alojados en Bruselas)</p>
   <p><a href="index.html">← Volver a la votación</a></p>
 </header>
 <main>
@@ -27,7 +27,7 @@
   <div id="plan"></div>
 </main>
 <footer><p>Horarios y precios pueden cambiar. Lo marcado «por confirmar» no se ha podido verificar.</p></footer>
-<script src="plan-data.js?v=3"></script>
+<script src="plan-data.js?v=4"></script>
 <script>
 (function(){
   var P=window.PLAN_DATA||{};
@@ -35,7 +35,8 @@
   function safeUrl(u){return /^https?:\/\//i.test(u||"")?u:"";}
   if(!P.generated||!P.days||!P.days.length){document.getElementById("empty").hidden=false;return;}
   var h="";
-  if(P.updated){h+='<p class="small">Generado el '+esc(new Date(P.updated).toLocaleString("es-ES"))+(P.votes?" con "+esc(P.votes)+" votos":"")+'.</p>';}
+  if(P.updated){h+='<p class="small">Generado el '+esc(new Date(P.updated).toLocaleString("es-ES"))+(P.votes?" con los votos de "+esc(P.votes)+" personas":"")+'.</p>';}
+  if(P.notes&&P.notes.length){h+='<section class="box"><h2>Antes de salir</h2><ul>'+P.notes.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul></section>';}
   P.days.forEach(function(d){
     h+='<section class="box"><h2>'+esc(d.title||"")+'</h2>';
     if(d.from)h+='<p class="small">Desde las '+esc(d.from)+'</p>';

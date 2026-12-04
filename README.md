@@ -4,7 +4,7 @@ Web estática (HTML, CSS y JS, sin dependencias) para votar monumentos, rutas a 
 
 - Cada persona escribe su nombre, vota y pulsa «Enviar mis votos». El voto se guarda en un almacén de texto gratuito (textdb.dev, sin cuentas). Un voto por nombre; si se repite el nombre, se sobrescribe.
 - Plan B siempre disponible: «Copiar» o enviar por WhatsApp (enlace `wa.me` sin número). Los votos también se guardan en el móvil (localStorage).
-- `admin.html`: panel con resultados, votantes y comentarios. Está abierto, sin contraseña (decisión de Santiago).
+- `admin.html`: panel con resultados, votantes y comentarios. Está abierto, sin contraseña.
 - `plan.html`: planning de solo lectura (de momento «Aún no generado»).
 - Contenido en `data.js`; lo no verificado está marcado «por confirmar».
 

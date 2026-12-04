@@ -18,7 +18,7 @@ window.SECTIONS = [
       ]},
       { label: "Brujas", opts: [
         { id: "m_markt", desc: "Plaza central de Brujas, usada para el comercio desde el siglo X. En medio está el monumento a Jan Breydel y Pieter de Coninck, líderes de la revuelta de 1302 contra Francia (inaugurado en 1887). A un lado se alza el Belfort sobre las antiguas lonjas.", t: "Plaza Markt", time: "15 min", price: "Gratis", where: "Exterior", coat: "medio", hours: "Siempre accesible. Mercadillo de Navidad el viernes 11:00–23:30.", note: "La plaza principal, con el campanario.", link: "https://www.visitbruges.be/en/winter-glow/christmas-markets" },
-        { id: "m_belfort_brujas", desc: "Torre de 83 m sobre las antiguas lonjas del mercado. La base de piedra es de hacia 1240 y la parte octogonal de arriba se añadió en 1482–1486. Tiene un carillón de 47 campanas y desde arriba se ve toda la ciudad.", t: "Belfort de Brujas (torre, 366 escalones)", time: "1 h", price: "15 €", where: "Mixto", coat: "medio", hours: "Viernes 10:00–18:00. Sábado 9:00–20:00. Última entrada 1 h antes.", note: "Mejor reservar online. Cierra si hay viento fuerte.", link: "https://www.museabrugge.be/en/visit/locations/belfort" },
+        { id: "m_belfort_brujas", desc: "Torre de 83 m sobre las antiguas lonjas del mercado. La base de piedra es de hacia 1240 y la parte octogonal de arriba se añadió en 1482–1486. Tiene un carillón de 47 campanas y desde arriba se ve toda la ciudad.", t: "Belfort de Brujas (torre, 366 escalones)", time: "1 h", price: "15 € (16 € en fin de semana)", where: "Mixto", coat: "medio", hours: "Lunes a viernes 10:00–18:00. Sábado 9:00–20:00. Domingo 10:00–18:00. Última entrada 1 h antes.", note: "Mejor reservar online. Cierra si hay viento fuerte.", link: "https://www.museabrugge.be/en/visit/locations/belfort" },
         { id: "m_burg", desc: "Ayuntamiento levantado entre 1376 y 1421, de los más antiguos de los Países Bajos. La Sala Gótica tiene una bóveda de madera policromada con ménsulas originales del siglo XIV y murales que cuentan la historia de Brujas.", t: "Plaza Burg y Ayuntamiento (Sala Gótica)", time: "30 min", price: "8 €", where: "Interior", coat: "poco", hours: "Cada día 9:30–17:00.", note: "La plaza es gratis; la sala gótica es de pago.", link: "https://www.museabrugge.be/en/visit/locations/stadhuis" },
         { id: "m_santasangre", desc: "Doble capilla del siglo XII. La de abajo, de San Basilio, es románica y casi intacta; la de arriba se rehízo en gótico a finales del siglo XV. Guarda la reliquia de la Santa Sangre: según la tradición la trajo de Jerusalén Thierry de Alsacia en 1150, y las pruebas más antiguas en Brujas son de la década de 1250.", t: "Basílica de la Santa Sangre", time: "30 min", price: "Gratis (museo 5 €)", where: "Interior", coat: "poco", hours: "10:00–17:15. Veneración de la reliquia: viernes 10:15–11:00 y cada día 14:00–16:00.", note: "Misa a las 11:00 (salvo lunes).", link: "https://www.holyblood.com/allgemeine-informationen" },
         { id: "m_olv", desc: "Su torre de ladrillo, de 115,5 m, es la segunda más alta del mundo de su tipo. Guarda la Virgen con el Niño de Miguel Ángel (hacia 1504–1506), la única escultura suya que salió de Italia en vida del artista. Allí están también las tumbas de María de Borgoña y de su padre, Carlos el Temerario.", t: "Iglesia de Nuestra Señora (Madonna de Miguel Ángel)", time: "30 min", price: "Nave gratis (museo 10 €)", where: "Interior", coat: "poco", hours: "Lunes a sábado 9:30–17:00.", note: "La escultura de Miguel Ángel está en el museo.", link: "https://www.museabrugge.be/en/visit/locations/olv-kerk-museum" },
@@ -151,24 +151,19 @@ window.SECTIONS = [
 
 // Calendario de referencia (solo lectura, no se vota).
 window.CALENDAR = [
-  { day: "Jueves 3 · Bruselas", lines: [
-    "Desde las 17:30. Antes no hay nada previsto.",
-    "Paseo corto (ruta Bruselas 1) y cena informal.",
-    "Pausa caliente en las Galerías Saint-Hubert."
+  { day: "Viernes 4 · Gante", lines: [
+    "Desde las 15:00 (ya estáis en Gante).",
+    "Catedral de San Bavón, Graslei, castillo de los Condes y mercadillo Winterfeesten.",
+    "Cena en Gante y vuelta en tren a Bruselas (36 min; horario por confirmar)."
   ]},
-  { day: "Viernes 4 · Brujas", lines: [
-    "Tren directo desde Bruselas: 1 h 04 y 15,20 € (billete simple, 2ª clase).",
-    "Mañana: monumentos y una ruta por el centro.",
-    "Comida informal, tarde de planes y, por la noche, tour de misterio."
+  { day: "Sábado 5 · Brujas", lines: [
+    "Salida del hotel a las 8:00. Tren directo desde Bruselas: 1 h 04 y 15,20 € (billete simple, 2ª clase).",
+    "Belfort, Burg, Santa Sangre, Nuestra Señora y mercadillo de Navidad.",
+    "Cena en Brujas y vuelta en tren (horario por confirmar)."
   ]},
-  { day: "Sábado 5 · Gante o Bruselas", lines: [
-    "Gante: tren directo de 36 min y 10,30 € (billete simple, 2ª clase).",
-    "Bruselas: bus turístico, museos curiosos y rutas por el centro.",
-    "Lo decidimos con los votos."
-  ]},
-  { day: "Domingo 6 · Bruselas", lines: [
-    "Solo un desayuno ligero y típico: gofre, pastelería o chocolate caliente.",
-    "Sin excursiones. El horario de vuelo: por confirmar."
+  { day: "Domingo 6 · Vuelo a las 9:10", lines: [
+    "Sin plan: hay que salir muy temprano hacia Charleroi.",
+    "Hora de salida: por confirmar."
   ]}
 ];
 
